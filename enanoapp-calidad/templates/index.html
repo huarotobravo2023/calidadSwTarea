@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de gestión de notas personal">
+    <title>Sistema de Notas - Bienvenido {{ username }}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        .user-info {
+            text-align: right;
+            margin-bottom: 20px;
+            color: #666;
+        }
+        .note-form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .note-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            font-size: 14px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .submit-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+        .submit-btn:focus {
+            outline: 3px solid #4CAF50;
+            outline-offset: 2px;
+        }
+        .notes-container {
+            display: grid;
+            gap: 15px;
+        }
+        .note {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.2s;
+        }
+        .note:hover {
+            transform: translateY(-2px);
+        }
+        .note.important {
+            border-left: 4px solid #ff4444;
+        }
+        .note-title {
+            font-size: 1.2em;
+            margin: 0 0 10px 0;
+            padding-right: 30px;
+        }
+        .note-content {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        .note-meta {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.85em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .note-category {
+            background-color: #e9ecef;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+        }
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+        .delete-btn:focus {
+            outline: 3px solid #ff4444;
+            outline-offset: 2px;
+        }
+        .error-message {
+            color: #ff4444;
+            background-color: #ffe6e6;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .filters {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="user-info">
+        Bienvenido, {{ username }}
+    </div>
+
+    <h1>Sistema de Notas</h1>
+    
+    {% if error %}
+    <div class="error-message" role="alert">
+        {{ error }}
+    </div>
+    {% endif %}
+    
+    <div class="note-form">
+        <form action="/add-note" method="POST" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label for="title">Título:</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="note-input"
+                    maxlength="100"
+                    required
+                    aria-required="true">
+            </div>
+            
+            <div class="form-group">
+                <label for="content">Contenido:</label>
+                <textarea 
+                    id="content" 
+                    name="content" 
+                    class="note-input" 
+                    rows="4" 
+                    required
+                    aria-required="true"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="category">Categoría:</label>
+                    <input 
+                        type="text" 
+                        id="category" 
+                        name="category" 
+                        class="note-input"
+                        list="categories">
+                    <datalist id="categories">
+                        {% for category in categories %}
+                        {% if category %}
+                        <option value="{{ category }}">
+                        {% endif %}
+                        {% endfor %}
+                    </datalist>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="is_important" id="is_important">
+                        Marcar como importante
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn" aria-label="Agregar nota">
+                Agregar Nota
+            </button>
+        </form>
+    </div>
+
+    <div class="filters">
+        <label for="category-filter">Filtrar por categoría:</label>
+        <select id="category-filter" onchange="filterNotes(this.value)">
+            <option value="">Todas las categorías</option>
+            {% for category in categories %}
+            {% if category %}
+            <option value="{{ category }}">{{ category }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="notes-container" id="notes-container">
+        {% for note in notes %}
+        <div class="note {% if note.is_important %}important{% endif %}" data-category="{{ note.category }}">
+            <h2 class="note-title">{{ note.title }}</h2>
+            <p class="note-content">{{ note.content }}</p>
+            <div class="note-meta">
+                <div>
+                    <span class="note-date">{{ note.created_at }}</span>
+                    {% if note.category %}
+                    <span class="note-category">{{ note.category }}</span>
+                    {% endif %}
+                </div>
+                <small>Creado por: {{ note.created_by }}</small>
+            </div>
+            <form action="/delete-note/{{ note.id }}" method="POST">
+                <button type="submit" class="delete-btn" aria-label="Eliminar nota">×</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="loading" id="loading">
+        <p>Cargando...</p>
+    </div>
+
+    <script src="/static/scripts.js"></script>
+
+    <script>
+        function validateForm() {
+            const content = document.querySelector('textarea[name="content"]').value.trim();
+            const errorMessage = document.getElementById('error-message');
+            
+            if (!content) {
+                errorMessage.textContent = 'El contenido de la nota no puede estar vacío';
+                return false;
+            }
+            
+            if (content.length > 500) {
+                errorMessage.textContent = 'La nota no puede exceder los 500 caracteres';
+                return false;
+            }
+            
+            errorMessage.textContent = '';
+            return true;
+        }
+    </script>
+</body>
+</html>

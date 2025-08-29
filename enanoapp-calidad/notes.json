@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "title": "prueba",
+    "content": "prueba",
+    "category": "prueba",
+    "is_important": false,
+    "created_at": "2025-08-28 14:28:27",
+    "created_by": "admin"
+  }
+]
